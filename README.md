@@ -41,7 +41,7 @@ horario L–V 8–22 y sábados 9–14 con festivos como cierres (P11), franjas 
 | F06 | Panel admin de instalaciones (duración de franja configurable, P12) | **Must** (núcleo común) | ✅ Incremento 2 (backend + pantalla) |
 | F07 | Gestión de usuarios (alta de la comunidad UAL, P16) | **Must** (núcleo común) | ✅ Incremento 2 (backend + pantalla) |
 | F08 | Bloqueo de franjas y cierres por festivos (P7, P11) | Should | ✅ Incremento 2 (backend + pantalla) |
-| F09 | Límites por perfil | **Won't** (CAM-13) | Descartada: P1 y P2 ya fijan límites comunes; las columnas de `rol` quedan sin uso |
+| F09 | Límites por perfil | Could | Columnas preparadas en `rol`; el límite común (P1) ya se aplica |
 | F10 | Consulta general de reservas | **Must** (núcleo común) | ✅ Incremento 2 (backend + pantalla) |
 | F11 | Experiencia móvil optimizada | Could | Pantallas adaptadas a móvil |
 | F12 | Sanción por no presentarse (P3) | Could | ✅ BD, API y botón en la consulta general |
@@ -86,8 +86,9 @@ grupo-07/                      (organización GitHub pris1)
     ├── seguimiento/           → Seguimiento y control (Bloque 4): tareas y sprints, incidencias, cambios y métricas
     ├── hito2/                 → Análisis de validación de reglas y propuesta del expediente
     └── modelo-datos/
-        ├── MER.png / MER.pdf                       → Modelo Entidad-Relación
-        ├── ModeloRelacional.png / ModeloRelacional.pdf → Modelo relacional (PostgreSQL)
+        ├── README.md          → Documentación del modelo v1.3: entidades, relaciones, restricciones y reglas en BD
+        ├── MER.png / MER.pdf                       → Modelo Entidad-Relación (v1.3)
+        ├── ModeloRelacional.png / ModeloRelacional.pdf → Modelo relacional (PostgreSQL, v1.3)
         └── fuentes/           → Archivos originales (.dot) y script que los genera (Graphviz)
 ```
 
@@ -125,7 +126,7 @@ Club Deportivo Demo Almería), `tutor.demo@correo.test` (tutora de Hugo, inscrit
 reservas individuales (P4/P17).
 
 `docker compose` carga además `database/04_demo_hito2.sql`, con reservas de la semana de la defensa (15–18/12).
-**Si ya tenías la base de datos creada**, recréala para cargar el esquema v1.2 y los datos nuevos:
+**Si ya tenías la base de datos creada**, recréala para cargar el esquema v1.3 y los datos nuevos:
 `docker compose down -v && docker compose up -d` (borra los datos locales).
 
 ## Pruebas
@@ -195,12 +196,15 @@ Con la base de datos recreada (incluye `04_demo_hito2.sql`) y los tres servicios
 
 ## Documentación
 
-El modelo de datos (MER y modelo relacional) está en `docs/modelo-datos/`. Para regenerar los diagramas
-tras cambiar el esquema: `python3 docs/modelo-datos/fuentes/generar_diagramas.py` (requiere Graphviz).
+**Modelo de datos (v1.3):** el MER y el modelo relacional están documentados en
+[`docs/modelo-datos/README.md`](docs/modelo-datos/README.md) (entidades, relaciones, modelo relacional,
+restricciones y reglas de negocio en la base de datos), con los diagramas en esa misma carpeta
+([`MER`](docs/modelo-datos/MER.png) y [`ModeloRelacional`](docs/modelo-datos/ModeloRelacional.png)).
+Para regenerarlos tras cambiar el esquema: `python3 docs/modelo-datos/fuentes/generar_diagramas.py` (requiere Graphviz).
 
 **Incremento 2 (Variación 7) y seguimiento del proyecto (Hito 2):**
 
 - Contrato de la API de eventos, escuelas, registro y reservas institucionales: [`backend/README.md`](backend/README.md#contrato-de-la-api--incremento-2-variación-7).
 - Reglas validadas por el cliente (P1–P60): [`docs/requisitos-cliente.md`](docs/requisitos-cliente.md), evidencia en [`docs/cliente/`](docs/cliente/) (última respuesta: [`2026-11-18_respuesta_cliente_P47-P60.md`](docs/cliente/2026-11-18_respuesta_cliente_P47-P60.md)) y comprobación regla a regla en [`docs/hito2/analisis-validacion-reglas.md`](docs/hito2/analisis-validacion-reglas.md).
 - Seguimiento y control (Bloque 4): [registro de tareas y sprints](docs/seguimiento/01_registro-tareas-y-sprints.md), [incidencias](docs/seguimiento/02_registro-incidencias.md), [solicitudes de cambio](docs/seguimiento/03_registro-cambios.md) y [métricas](docs/seguimiento/04_metricas-y-control.md).
-- Propuesta de los 11 artefactos del expediente: [`docs/hito2/expediente-11-artefactos.md`](docs/hito2/expediente-11-artefactos.md).
+- Expediente de 11 artefactos (estado a 30/11/2026 y plan de cierre hasta el Hito 2): [`docs/hito2/expediente-11-artefactos.md`](docs/hito2/expediente-11-artefactos.md).
