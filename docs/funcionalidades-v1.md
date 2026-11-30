@@ -26,7 +26,6 @@ Reglas de negocio validadas por el cliente el 25/10/2026 → [`requisitos-client
 
 | ID | Funcionalidad | Criterio de aceptación | Estado |
 |---|---|---|---|
-| F09 | Límites por perfil | Límites distintos por perfil (columnas de `rol` preparadas; hoy el límite de P1 es común a todos). | ⏳ |
 | F10 | Consulta general de reservas | Filtros por fecha, instalación y estado. | ⏳ (vista `v_reservas_detalle` lista) |
 | F11 | Experiencia móvil optimizada | F01–F05 cómodas desde el móvil. | ✅ |
 | F12 | Sanción por no presentarse | La administración marca *no presentado* y el usuario no puede hacer reservas nuevas hasta el domingo (P3). | ✅ BD + endpoint · pantalla ⏳ |
@@ -36,5 +35,6 @@ Reglas de negocio validadas por el cliente el 25/10/2026 → [`requisitos-client
 - Variación 7 → **Incremento 2**: eventos masivos (P18), escuelas con horario fijo (P19, P20, P22),
   reservas institucionales con autorización (P21) y **registro de tutores y representantes externos (P17)**.
   El modelo de datos ya está preparado, incluido el vínculo representante–entidad (`usuario.id_entidad`).
+- **F09 · Límites por perfil** (CAM-13): P1 y P2 ya fijan límites comunes para todos los perfiles.
 - Informes de ocupación (P9) → Incremento 3.
 - Lista de espera (P5), notificaciones, pago online (P6), app nativa → fuera de alcance (G2).

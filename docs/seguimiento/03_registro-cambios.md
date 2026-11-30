@@ -2,7 +2,7 @@
 
 Procedimiento (Bloque 4, §7.3; riesgo R2 de G2): **identificación → solicitud → análisis del impacto
 (alcance, tiempo, coste, calidad) → decisión → implementación → verificación**. Decide el Product Owner
-(Daniel Almendros) con el cliente; registra el Scrum Master. Última actualización: **18/11/2026**.
+(Daniel Almendros) con el cliente; registra el Scrum Master. Última actualización: **30/11/2026**.
 
 | ID | Fecha | Cambio solicitado | Origen y justificación | Impacto previsto | Decisión | Observaciones |
 |---|---|---|---|---|---|---|
@@ -18,3 +18,4 @@ Procedimiento (Bloque 4, §7.3; riesgo R2 de G2): **identificación → solicitu
 | CAM-11 | 11/11/2026 | Al iniciar sesión con la contraseña correcta y la cuenta inactiva se informa del motivo (403 `CUENTA_INACTIVA`) en vez del error genérico. | Consecuencia de P23: el representante debe saber que su cuenta está pendiente | Cambia el criterio de F01 solo para cuentas inactivas; con contraseña errónea se mantiene el mensaje que no revela qué falla. | Aprobado (equipo) | |
 | CAM-12 | 18/11/2026 | La administración también puede consultar el contacto de emergencia de los menores inscritos en una escuela (P52). | Cliente, respuesta del 18/11 a la consulta P47–P60 (elige la alternativa a la propuesta) | Alcance: amplía la lista de inscritos de las escuelas en el panel (HU-14, HU-16). Modelo: sin cambios. Tiempo: bajo. Calidad: nuevas pruebas de integración y de frontend. | Aprobado (cliente) | Implementado el 18/11 |
 | CAM-09 | 09/11/2026 | Reclasificar como **Must** HU-17 (F06 instalaciones), HU-18 (F07 usuarios) y HU-20 (F10 consulta general de reservas). | Equipo, al revisar el enunciado: el «Panel de Administración» (alta y baja de instalaciones, gestión de usuarios y consulta general de reservas) forma parte del núcleo común obligatorio | Alcance: no cambia (ya estaban en el backlog), pero dejan de poder recortarse. Tiempo: menos margen de contingencia. | Aprobado (equipo) | Corrige la clasificación MoSCoW de G4 (Should y Could) |
+| CAM-13 | 30/11/2026 | Pasar F09 (límites por perfil) a *Won't*. | Equipo, al revisar el alcance del Hito 2: P1 y P2 (validadas el 25/10) ya fijan límites comunes (una reserva al día y sin antelación máxima), y el cliente pidió el 18/11 consolidar en lugar de ampliar reglas | Alcance: se reduce (era *Could* y no tenía historia en el plan del Hito 2). Tiempo y coste: ninguno. Calidad: evita contradecir P1 y P2. Las columnas `max_reservas_semana` y `antelacion_max_dias` de `rol` se conservan sin uso | Aprobado (PO) | Issue #16 cerrada como no planificada |
