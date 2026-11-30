@@ -1,6 +1,6 @@
 # Hito 2 (14/12/2026) · Expediente de gestión: 11 artefactos en PDF
 
-> ⚠️ **Lista por confirmar con la profesora de admin.** El enunciado exige «11 artefactos de gestión en
+> ✅ **Lista confirmada con la profesora de admin.** El enunciado exige «11 artefactos de gestión en
 > PDF», pero no los enumera. Esta es la **propuesta del equipo**, construida con lo que ya hemos
 > entregado (G1–G4), lo que pidió el cliente el 25/10 («alcance, EDT/WBS, planificación y siguientes
 > entregables») y las plantillas del Bloque 4.

@@ -41,7 +41,7 @@ horario L–V 8–22 y sábados 9–14 con festivos como cierres (P11), franjas 
 | F06 | Panel admin de instalaciones (duración de franja configurable, P12) | **Must** (núcleo común) | ✅ Incremento 2 (backend + pantalla) |
 | F07 | Gestión de usuarios (alta de la comunidad UAL, P16) | **Must** (núcleo común) | ✅ Incremento 2 (backend + pantalla) |
 | F08 | Bloqueo de franjas y cierres por festivos (P7, P11) | Should | ✅ Incremento 2 (backend + pantalla) |
-| F09 | Límites por perfil | Could | Columnas preparadas en `rol`; el límite común (P1) ya se aplica |
+| F09 | Límites por perfil | **Won't** (CAM-13) | Descartada: P1 y P2 ya fijan límites comunes; las columnas de `rol` quedan sin uso |
 | F10 | Consulta general de reservas | **Must** (núcleo común) | ✅ Incremento 2 (backend + pantalla) |
 | F11 | Experiencia móvil optimizada | Could | Pantallas adaptadas a móvil |
 | F12 | Sanción por no presentarse (P3) | Could | ✅ BD, API y botón en la consulta general |
