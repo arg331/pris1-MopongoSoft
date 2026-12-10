@@ -8,17 +8,18 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { AdminService } from '../../core/admin.service';
 import { AuthService } from '../../core/auth.service';
+import { AvisoVisible } from '../../core/aviso-visible.directive';
 import { mensajeDeError } from '../../core/errores';
 import { AltaUsuario, CodigoRol, UsuarioAdmin } from '../../core/modelos';
 
 /** F07 · Gestión de usuarios: alta de la comunidad UAL (P16), cambio de perfil y activación. */
 @Component({
   selector: 'app-admin-usuarios',
-  imports: [FormsModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule,
+  imports: [AvisoVisible, FormsModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule,
     MatProgressBarModule, MatSelectModule],
   template: `
     @if (aviso(); as a) {
-      <p class="aviso" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
+      <p class="aviso" [sdAvisoVisible]="a" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
     }
 
     <details class="tarjeta">

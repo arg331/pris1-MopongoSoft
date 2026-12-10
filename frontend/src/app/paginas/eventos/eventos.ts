@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { AuthService } from '../../core/auth.service';
+import { AvisoVisible } from '../../core/aviso-visible.directive';
 import { mensajeDeError } from '../../core/errores';
 import { fechaHoraLegible } from '../../core/fechas';
 import { Evento } from '../../core/modelos';
@@ -11,14 +12,14 @@ import { Variacion7Service } from '../../core/variacion7.service';
 /** P18 · Eventos masivos publicados: inscripción y anulación hasta que empiezan (aforo controlado por la BD). */
 @Component({
   selector: 'app-eventos',
-  imports: [MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [AvisoVisible, MatButtonModule, MatIconModule, MatProgressBarModule],
   template: `
     <section class="pagina-media" aria-labelledby="titulo-eventos">
       <h1 id="titulo-eventos" class="titulo-pagina">Eventos</h1>
       <p class="subtitulo">Jornadas y eventos deportivos organizados por el Servicio de Deportes.</p>
 
       @if (aviso(); as a) {
-        <p class="aviso" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
+        <p class="aviso" [sdAvisoVisible]="a" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
       }
       @if (cargando()) { <mat-progress-bar mode="indeterminate" /> }
 

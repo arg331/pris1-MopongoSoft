@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
+import { AvisoVisible } from '../../core/aviso-visible.directive';
 import { mensajeDeError } from '../../core/errores';
 import { aFechaIso, fechaLegible, horaCorta } from '../../core/fechas';
 import { InstalacionesService } from '../../core/instalaciones.service';
@@ -30,7 +31,7 @@ const ESTADO: Record<string, { texto: string; clase: string }> = {
  */
 @Component({
   selector: 'app-institucional',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule,
+  imports: [AvisoVisible, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule,
     MatSelectModule],
   template: `
     <section class="pagina-media" aria-labelledby="titulo-institucional">
@@ -39,7 +40,7 @@ const ESTADO: Record<string, { texto: string; clase: string }> = {
         4 horas seguidas por reserva. La administración autorizará cada solicitud; mientras tanto la franja queda reservada.</p>
 
       @if (aviso(); as a) {
-        <p class="aviso" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
+        <p class="aviso" [sdAvisoVisible]="a" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
       }
 
       <div class="tarjeta">

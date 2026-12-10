@@ -6,6 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { AdminService } from '../../core/admin.service';
+import { AvisoVisible } from '../../core/aviso-visible.directive';
 import { mensajeDeError } from '../../core/errores';
 import { aFechaIso, fechaLegible, horaCorta, sumarDias } from '../../core/fechas';
 import { InstalacionesService } from '../../core/instalaciones.service';
@@ -16,7 +17,7 @@ const ESTADOS: EstadoReserva[] = ['PENDIENTE', 'CONFIRMADA', 'CANCELADA', 'NO_PR
 /** F10 · Consulta general de reservas con filtros. F12 · marcar «no presentado» (P3) y cancelar. */
 @Component({
   selector: 'app-admin-reservas',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule],
+  imports: [AvisoVisible, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule],
   template: `
     <div class="rejilla-form">
       <mat-form-field appearance="outline">
@@ -51,7 +52,7 @@ const ESTADOS: EstadoReserva[] = ['PENDIENTE', 'CONFIRMADA', 'CANCELADA', 'NO_PR
     </div>
 
     @if (aviso(); as a) {
-      <p class="aviso" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
+      <p class="aviso" [sdAvisoVisible]="a" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
     }
     @if (cargando()) { <mat-progress-bar mode="indeterminate" /> }
 
