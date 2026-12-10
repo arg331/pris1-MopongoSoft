@@ -13,7 +13,7 @@ public record EntidadRequest(
         @NotBlank(message = "El nombre es obligatorio") @Size(max = 120) String nombre,
         @NotBlank @Pattern(regexp = "^[A-Za-z0-9]{9}$", message = "El CIF debe tener 9 caracteres") String cif,
         @Email(message = "El email no es válido") @Size(max = 120) String emailContacto,
-        @Size(max = 20) String telefono,
+        @Pattern(regexp = "^$|^[+]?[0-9][0-9 ()-]{5,19}$", message = "El teléfono solo puede contener números, espacios, +, guiones y paréntesis") @Size(max = 20) String telefono,
         @NotNull(message = "Indica el inicio del convenio") LocalDate fechaInicio,
         LocalDate fechaFin,
         @NotNull Boolean activa) {

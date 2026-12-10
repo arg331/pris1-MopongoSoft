@@ -14,7 +14,7 @@ public record AltaUsuarioRequest(
         @NotBlank(message = "El nombre es obligatorio") @Size(max = 60) String nombre,
         @NotBlank(message = "Los apellidos son obligatorios") @Size(max = 100) String apellidos,
         @NotBlank(message = "El email es obligatorio") @Email(message = "El email no es válido") @Size(max = 120) String email,
-        @Size(max = 20) String telefono,
+        @Pattern(regexp = "^$|^[+]?[0-9][0-9 ()-]{5,19}$", message = "El teléfono solo puede contener números, espacios, +, guiones y paréntesis") @Size(max = 20) String telefono,
         @NotBlank @Pattern(regexp = "ALUMNADO|PDI|PAS|ADMIN", message = "Perfil: ALUMNADO, PDI, PAS o ADMIN") String rol,
         @NotBlank(message = "La contraseña inicial es obligatoria")
         @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres") String password) {

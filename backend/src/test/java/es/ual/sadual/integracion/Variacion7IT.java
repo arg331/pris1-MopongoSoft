@@ -589,8 +589,11 @@ class Variacion7IT extends AbstractIntegracionIT {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.telefonoTutor").value("611000000"))
                     .andExpect(jsonPath("$.contactoEmergenciaNombre").value("Elena Campos (tía)"));
-            enviar(patch("/api/menores/{id}/contacto", MENOR_HUGO), REPRESENTANTE, Map.of("telefonoTutor", "1",
-                    "contactoEmergenciaNombre", "x", "contactoEmergenciaTelefono", "2"))
+            enviar(patch("/api/menores/{id}/contacto", MENOR_HUGO), TUTORA, Map.of("telefonoTutor", "611000000",
+                    "contactoEmergenciaNombre", "Elena", "contactoEmergenciaTelefono", "abc"))
+                    .andExpect(status().isBadRequest());
+            enviar(patch("/api/menores/{id}/contacto", MENOR_HUGO), REPRESENTANTE, Map.of("telefonoTutor", "611111111",
+                    "contactoEmergenciaNombre", "x", "contactoEmergenciaTelefono", "622222222"))
                     .andExpect(status().isNotFound());
             jdbc.update("UPDATE menor SET telefono_tutor = '600000006', contacto_emergencia_nombre = 'Antonio Ruiz Gómez (abuelo)', "
                     + "contacto_emergencia_telefono = '600000007' WHERE id_menor = ?", MENOR_HUGO);

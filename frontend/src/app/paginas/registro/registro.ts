@@ -60,11 +60,11 @@ export class RegistroPage {
     const { telefono, cifEntidad } = this.form.controls;
     if (this.esRepresentante()) {
       // P24: teléfono opcional para los representantes; el CIF de la entidad, obligatorio
-      telefono.setValidators(Validators.maxLength(20));
+      telefono.setValidators([Validators.maxLength(20), Validators.pattern(/^[+]?[0-9][0-9 ()-]{5,19}$/)]);
       cifEntidad.setValidators([obligatorio, Validators.pattern(/^\s*[A-Za-z0-9]{9}\s*$/)]);
     } else {
       // P24: teléfono obligatorio para los tutores; sin CIF
-      telefono.setValidators([obligatorio, Validators.maxLength(20)]);
+      telefono.setValidators([obligatorio, Validators.maxLength(20), Validators.pattern(/^[+]?[0-9][0-9 ()-]{5,19}$/)]);
       cifEntidad.clearValidators();
     }
     telefono.updateValueAndValidity({ emitEvent: false });

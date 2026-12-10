@@ -16,6 +16,9 @@ import { Variacion7Service } from '../../core/variacion7.service';
  * P17, P19, P20, P22 · Escuelas infantil-juveniles para tutores: alta de menores con el consentimiento
  * RGPD del tutor, inscripción (edad a la fecha de inscripción y plazas, comprobadas por la BD) y baja.
  */
+/** Números, espacios, +, guiones y paréntesis (igual que el backend). */
+const TELEFONO = /^[+]?[0-9][0-9 ()-]{5,19}$/;
+
 @Component({
   selector: 'app-escuelas',
   imports: [FormsModule, ReactiveFormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule,
@@ -175,9 +178,9 @@ export class EscuelasPage implements OnInit {
     nombre: ['', Validators.required],
     apellidos: ['', Validators.required],
     fechaNacimiento: ['', Validators.required],
-    telefonoTutor: ['', Validators.required],
+    telefonoTutor: ['', [Validators.required, Validators.pattern(TELEFONO)]],
     contactoEmergenciaNombre: ['', Validators.required],
-    contactoEmergenciaTelefono: ['', Validators.required],
+    contactoEmergenciaTelefono: ['', [Validators.required, Validators.pattern(TELEFONO)]],
     consentimientoRgpd: [false, Validators.requiredTrue],
   });
 

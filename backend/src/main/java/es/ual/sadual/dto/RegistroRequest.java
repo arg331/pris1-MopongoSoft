@@ -20,7 +20,7 @@ public record RegistroRequest(
         @NotBlank(message = "El email es obligatorio") @Email(message = "El email no es válido") @Size(max = 120) String email,
         @NotBlank(message = "La contraseña es obligatoria")
         @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres") String password,
-        @Size(max = 20) String telefono,
+        @Pattern(regexp = "^$|^[+]?[0-9][0-9 ()-]{5,19}$", message = "El teléfono solo puede contener números, espacios, +, guiones y paréntesis") @Size(max = 20) String telefono,
         @Pattern(regexp = "^[A-Za-z0-9]{9}$", message = "El CIF debe tener 9 caracteres") String cifEntidad) {
 
     /** Rechaza marcado HTML (p. ej. "&lt;script&gt;") en los nombres que luego se muestran a la administración. */
