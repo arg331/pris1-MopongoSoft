@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -26,7 +26,7 @@ import { Variacion7Service } from '../../core/variacion7.service';
       <p class="subtitulo">Inscribe a los menores a tu cargo en las escuelas infantil-juveniles de la temporada.</p>
 
       @if (aviso(); as a) {
-        <p class="aviso" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
+        <p #avisoRef class="aviso" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
       }
       @if (cargando()) { <mat-progress-bar mode="indeterminate" /> }
 
@@ -142,6 +142,9 @@ import { Variacion7Service } from '../../core/variacion7.service';
                       [disabled]="!eleccion[e.id] || enviando() || e.plazasLibres === 0">Inscribir</button>
             }
           </div>
+          @if (errorEscuela(); as fe) {
+            @if (fe.id === e.id) { <p class="aviso error" role="alert">{{ fe.texto }}</p> }
+          }
         </article>
       } @empty {
         @if (!cargando()) { <p class="vacio">No hay escuelas abiertas en esta temporada.</p> }
@@ -159,6 +162,9 @@ export class EscuelasPage implements OnInit {
   protected readonly cargando = signal(true);
   protected readonly enviando = signal(false);
   protected readonly aviso = signal<{ texto: string; error: boolean } | null>(null);
+  /** Error de inscripción (edad, plazas…) junto a la tarjeta de la escuela, donde está el botón. */
+  protected readonly errorEscuela = signal<{ id: number; texto: string } | null>(null);
+  private readonly avisoRef = viewChild<ElementRef<HTMLElement>>('avisoRef');
   protected readonly retirando = signal<number | null>(null);
   protected readonly editando = signal<number | null>(null);
   protected contacto = { telefonoTutor: '', contactoEmergenciaNombre: '', contactoEmergenciaTelefono: '' };
@@ -194,6 +200,7 @@ export class EscuelasPage implements OnInit {
           : 'Sin el consentimiento del tutor no podemos registrar los datos del menor.',
         error: true,
       });
+      this.llevarAlAviso();
       return;
     }
     this.enviando.set(true);
@@ -217,13 +224,18 @@ export class EscuelasPage implements OnInit {
       return;
     }
     this.enviando.set(true);
+    this.errorEscuela.set(null);
     this.api.inscribirMenor(e.id, idMenor).subscribe({
       next: (m) => {
         this.enviando.set(false);
         this.aviso.set({ texto: `${m.nombre} inscrito en ${e.nombre}.`, error: false });
+        this.llevarAlAviso();
         this.cargar();
       },
-      error: (err: unknown) => this.fallo(err),
+      error: (err: unknown) => {
+        this.enviando.set(false);
+        this.errorEscuela.set({ id: e.id, texto: mensajeDeError(err) });
+      },
     });
   }
 
@@ -271,6 +283,12 @@ export class EscuelasPage implements OnInit {
   private fallo(err: unknown): void {
     this.enviando.set(false);
     this.aviso.set({ texto: mensajeDeError(err), error: true });
+    this.llevarAlAviso();
+  }
+
+  /** El aviso general está arriba de la página: lo traemos a la vista para que no pase desapercibido. */
+  private llevarAlAviso(): void {
+    setTimeout(() => this.avisoRef()?.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'center' }));
   }
 
   private cargar(): void {

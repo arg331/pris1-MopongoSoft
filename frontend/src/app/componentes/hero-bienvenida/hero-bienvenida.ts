@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { FOTOS, fotoUnsplash } from '../../core/estilo-deporte';
+import { FOTOS, fotoLocal } from '../../core/estilo-deporte';
 import { Usuario } from '../../core/modelos';
 
 interface AccesoRapido {
@@ -53,7 +53,7 @@ export class HeroBienvenida {
   /** null mientras se calcula. */
   readonly libresHoy = input<number | null>(null);
 
-  protected readonly foto = fotoUnsplash(FOTOS.atletismo, 1600, 640);
+  protected readonly foto = fotoLocal(FOTOS.hero);
 
   protected readonly saludo = computed(() => {
     const h = new Date().getHours();

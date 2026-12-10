@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -8,6 +9,14 @@ import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { mensajeDeError } from '../../core/errores';
+
+/** Obligatorio y no solo espacios. */
+function obligatorio(c: AbstractControl): ValidationErrors | null {
+  return String(c.value ?? '').trim() ? null : { required: true };
+}
+
+/** Sin marcado HTML en nombres y apellidos (el backend aplica la misma regla). */
+const SIN_ETIQUETAS = Validators.pattern(/^[^<>]*$/);
 
 /**
  * P17 · Autorregistro de usuarios externos: tutores legales (para inscribir a menores en las escuelas)
@@ -32,28 +41,41 @@ export class RegistroPage {
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     tipo: ['TUTOR' as 'TUTOR' | 'REPRESENTANTE', Validators.required],
-    nombre: ['', [Validators.required, Validators.maxLength(60)]],
-    apellidos: ['', [Validators.required, Validators.maxLength(100)]],
+    nombre: ['', [obligatorio, Validators.maxLength(60), SIN_ETIQUETAS]],
+    apellidos: ['', [obligatorio, Validators.maxLength(100), SIN_ETIQUETAS]],
     email: ['', [Validators.required, Validators.email]],
-    telefono: ['', Validators.maxLength(20)],
+    telefono: [''],
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
-    cifEntidad: ['', Validators.pattern(/^[A-Za-z0-9]{9}$/)],
+    cifEntidad: [''],
   });
+
+  constructor() {
+    // Las reglas del teléfono y del CIF dependen del tipo de cuenta. Se recalculan al cambiarlo para que
+    // un error del tipo anterior (p. ej. el CIF vacío de representante) no bloquee el formulario.
+    this.ajustarValidadores();
+    this.form.controls.tipo.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.ajustarValidadores());
+  }
+
+  private ajustarValidadores(): void {
+    const { telefono, cifEntidad } = this.form.controls;
+    if (this.esRepresentante()) {
+      // P24: teléfono opcional para los representantes; el CIF de la entidad, obligatorio
+      telefono.setValidators(Validators.maxLength(20));
+      cifEntidad.setValidators([obligatorio, Validators.pattern(/^\s*[A-Za-z0-9]{9}\s*$/)]);
+    } else {
+      // P24: teléfono obligatorio para los tutores; sin CIF
+      telefono.setValidators([obligatorio, Validators.maxLength(20)]);
+      cifEntidad.clearValidators();
+    }
+    telefono.updateValueAndValidity({ emitEvent: false });
+    cifEntidad.updateValueAndValidity({ emitEvent: false });
+  }
 
   protected esRepresentante(): boolean {
     return this.form.controls.tipo.value === 'REPRESENTANTE';
   }
 
   protected registrar(): void {
-    const cif = this.form.controls.cifEntidad;
-    if (this.esRepresentante() && !cif.value.trim()) {
-      cif.setErrors({ required: true });
-    }
-    // P24: el teléfono es obligatorio para los tutores y opcional para los representantes
-    const telefono = this.form.controls.telefono;
-    if (!this.esRepresentante() && !telefono.value.trim()) {
-      telefono.setErrors({ required: true });
-    }
     if (this.form.invalid || this.enviando()) {
       this.form.markAllAsTouched();
       return;

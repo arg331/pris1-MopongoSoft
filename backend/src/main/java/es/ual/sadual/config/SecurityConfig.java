@@ -61,6 +61,10 @@ public class SecurityConfig {
 
     @Bean
     public SecretKey jwtSecretKey(@Value("${sadual.jwt.secreto}") String secreto) {
+        if (secreto == null || secreto.isBlank()) {
+            throw new IllegalStateException("Falta el secreto JWT: define la variable de entorno SADUAL_JWT_SECRET "
+                    + "(al menos 32 caracteres) o sadual.jwt.secreto en application-local.properties");
+        }
         byte[] bytes = secreto.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 32) {
             throw new IllegalStateException("sadual.jwt.secreto debe tener al menos 32 bytes (HS256)");

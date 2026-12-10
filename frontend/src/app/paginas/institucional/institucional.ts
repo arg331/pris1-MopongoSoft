@@ -13,6 +13,8 @@ import { Disponibilidad, Franja, Instalacion, Reserva } from '../../core/modelos
 import { ReservasService } from '../../core/reservas.service';
 import { Variacion7Service } from '../../core/variacion7.service';
 
+const ANTELACION_MINIMA_MS = 48 * 60 * 60 * 1000;
+
 const ESTADO: Record<string, { texto: string; clase: string }> = {
   PENDIENTE: { texto: 'Pendiente de autorizar', clase: 'pendiente' },
   CONFIRMADA: { texto: 'Autorizada', clase: 'ok' },
@@ -50,7 +52,7 @@ const ESTADO: Record<string, { texto: string; clase: string }> = {
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Fecha</mat-label>
-            <input matInput type="date" [min]="hoy" [ngModel]="fecha()" (ngModelChange)="fecha.set($event); consultar()" />
+            <input matInput type="date" [min]="primerDia" [ngModel]="fecha()" (ngModelChange)="fecha.set($event); consultar()" />
           </mat-form-field>
         </div>
         @if (cargando()) { <mat-progress-bar mode="indeterminate" /> }
@@ -58,13 +60,15 @@ const ESTADO: Record<string, { texto: string; clase: string }> = {
           @if (d.franjas.length === 0) {
             <p class="vacio">La instalación no abre este día.</p>
           } @else {
-            <p class="meta">Pulsa la primera y la última franja del periodo que necesitas.</p>
+            <p class="meta">Pulsa la primera y la última franja del periodo que necesitas. Las franjas que empiezan
+              antes de 48 horas desde ahora aparecen deshabilitadas.</p>
             <div class="fila-acciones" style="justify-content:flex-start" role="group" aria-label="Franjas">
               @for (f of d.franjas; track f.horaInicio; let i = $index) {
                 <button type="button"
-                        [class]="'chip ' + (enRango(i) ? 'ok' : f.estado === 'LIBRE' ? '' : 'mal')"
+                        [class]="'chip ' + (enRango(i) ? 'ok' : seleccionable(f) ? '' : 'mal')"
                         style="border:0;cursor:pointer;padding:6px 12px"
-                        [disabled]="f.estado !== 'LIBRE'" (click)="elegir(i)"
+                        [disabled]="!seleccionable(f)" (click)="elegir(i)"
+                        [attr.title]="f.estado === 'LIBRE' && !seleccionable(f) ? 'Requiere 48 horas de antelación' : null"
                         [attr.aria-pressed]="enRango(i)">
                   {{ horaCorta(f.horaInicio) }}–{{ horaCorta(f.horaFin) }}
                 </button>
@@ -110,11 +114,14 @@ export class InstitucionalPage implements OnInit {
 
   protected readonly horaCorta = horaCorta;
   protected readonly fechaLegible = fechaLegible;
-  protected readonly hoy = aFechaIso(new Date());
+  /** P27: las reservas institucionales se piden con al menos 48 horas de antelación. */
+  private readonly limite = new Date(Date.now() + ANTELACION_MINIMA_MS);
+  /** Primer día con alguna franja a 48 horas o más (el backend vuelve a comprobarlo). */
+  protected readonly primerDia = aFechaIso(this.limite);
 
   protected readonly instalaciones = signal<Instalacion[]>([]);
   protected readonly idInstalacion = signal<number | null>(null);
-  protected readonly fecha = signal(this.hoy);
+  protected readonly fecha = signal(this.primerDia);
   protected readonly disponibilidad = signal<Disponibilidad | null>(null);
   protected readonly cargando = signal(false);
   protected readonly enviando = signal(false);
@@ -145,6 +152,11 @@ export class InstitucionalPage implements OnInit {
     return ESTADO[r.estado] ?? { texto: r.estado, clase: '' };
   }
 
+  /** Libre y con al menos 48 horas de antelación (P27). */
+  protected seleccionable(f: Franja): boolean {
+    return f.estado === 'LIBRE' && new Date(`${this.fecha()}T${horaCorta(f.horaInicio)}`) >= this.limite;
+  }
+
   protected enRango(i: number): boolean {
     const a = this.desde();
     if (a === null) {
@@ -156,15 +168,18 @@ export class InstitucionalPage implements OnInit {
 
   /** Primer toque: inicio; segundo: fin. Un tercero empieza de nuevo. El periodo no puede saltar franjas ocupadas. */
   protected elegir(i: number): void {
+    const franjas = this.disponibilidad()!.franjas;
+    if (!this.seleccionable(franjas[i])) {
+      return;
+    }
     if (this.desde() === null || this.hasta() !== null) {
       this.desde.set(i);
       this.hasta.set(null);
       return;
     }
     const a = this.desde()!;
-    const franjas = this.disponibilidad()!.franjas;
     const [ini, fin] = [Math.min(a, i), Math.max(a, i)];
-    if (franjas.slice(ini, fin + 1).some((f) => f.estado !== 'LIBRE')) {
+    if (franjas.slice(ini, fin + 1).some((f) => !this.seleccionable(f))) {
       this.aviso.set({ texto: 'El periodo no puede incluir franjas ocupadas o bloqueadas.', error: true });
       return;
     }

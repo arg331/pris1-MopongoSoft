@@ -166,6 +166,20 @@ class Variacion7IT extends AbstractIntegracionIT {
                     .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
                     .andExpect(jsonPath("$.errores.password").exists());
         }
+
+        @Test
+        void no_se_acepta_marcado_html_en_el_nombre_ni_en_los_apellidos() throws Exception {
+            Map<String, Object> peticion = registro("TUTOR", "script@correo.test", null);
+            peticion.put("nombre", "<script>alert(1)</script>");
+            peticion.put("apellidos", "Prueba <b>");
+            enviar(post("/api/auth/registro"), null, peticion)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                    .andExpect(jsonPath("$.errores.nombre").exists())
+                    .andExpect(jsonPath("$.errores.apellidos").exists());
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM usuario WHERE email = 'script@correo.test'",
+                    Integer.class)).isZero();
+        }
     }
 
     // =====================================================================================

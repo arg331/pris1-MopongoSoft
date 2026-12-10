@@ -75,6 +75,43 @@ class ConcurrenciaReservaIT extends AbstractIntegracionIT {
         assertThat(activas).isEqualTo(1);
     }
 
+    /**
+     * P21 · Dos administradores resuelven a la vez la misma solicitud institucional, uno autoriza y el
+     * otro rechaza: la fila se bloquea, así que solo una petición gana y la otra recibe 409.
+     */
+    @RepeatedTest(10)
+    void autorizar_y_rechazar_a_la_vez_la_misma_solicitud_solo_resuelve_una() throws Exception {
+        String token = token("admin.deportes@ual.es");
+        String base = "/api/admin/reservas-institucionales/" + RESERVA_INSTITUCIONAL_PENDIENTE;
+        ExecutorService hilos = Executors.newFixedThreadPool(2);
+        CountDownLatch salida = new CountDownLatch(1);
+        try {
+            List<Future<ResponseEntity<String>>> respuestas = new ArrayList<>();
+            for (String[] accion : new String[][] {{"/autorizar", null}, {"/rechazar", "{\"motivo\":\"Prueba\"}"}}) {
+                respuestas.add(hilos.submit(() -> {
+                    HttpHeaders cabeceras = new HttpHeaders();
+                    cabeceras.setBearerAuth(token);
+                    cabeceras.setContentType(MediaType.APPLICATION_JSON);
+                    salida.await();
+                    return http.exchange(base + accion[0], HttpMethod.PATCH,
+                            new HttpEntity<>(accion[1], cabeceras), String.class);
+                }));
+            }
+            salida.countDown();
+
+            List<String> resultados = resultados(respuestas);
+            assertThat(resultados).filteredOn("200"::equals).hasSize(1);
+            assertThat(resultados).filteredOn("409 ESTADO_NO_VALIDO"::equals).hasSize(1);
+
+            // El estado final corresponde a la petición que ganó
+            String estado = jdbc.queryForObject("SELECT estado FROM reserva WHERE id_reserva = ?", String.class,
+                    RESERVA_INSTITUCIONAL_PENDIENTE);
+            assertThat(estado).isEqualTo(resultados.get(0).equals("200") ? "CONFIRMADA" : "RECHAZADA");
+        } finally {
+            hilos.shutdownNow();
+        }
+    }
+
     /** P1 bajo carga: la misma persona pide 5 franjas distintas del mismo día a la vez → solo 1. */
     @RepeatedTest(5)
     void una_persona_no_consigue_dos_reservas_el_mismo_dia_aunque_las_pida_a_la_vez() throws Exception {
@@ -110,7 +147,7 @@ class ConcurrenciaReservaIT extends AbstractIntegracionIT {
         for (Future<ResponseEntity<String>> r : respuestas) {
             ResponseEntity<String> respuesta = r.get(30, TimeUnit.SECONDS);
             int estado = respuesta.getStatusCode().value();
-            resultados.add(estado == 201 ? "201" : estado + " " + JsonPath.read(respuesta.getBody(), "$.codigo"));
+            resultados.add(estado < 300 ? String.valueOf(estado) : estado + " " + JsonPath.read(respuesta.getBody(), "$.codigo"));
         }
         return resultados;
     }

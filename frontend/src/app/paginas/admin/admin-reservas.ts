@@ -137,7 +137,12 @@ export class AdminReservasPage implements OnInit {
   protected noPresentado(r: ReservaAdmin): void {
     this.api.noPresentado(r.id).subscribe({
       next: () => {
-        this.aviso.set({ texto: `${r.usuario} marcado como no presentado; no podrá reservar hasta el domingo (P3).`, error: false });
+        // P32: en una reserva institucional la ausencia cuenta para la entidad, no sanciona al representante
+        const texto = r.entidad
+          ? `Ausencia registrada para ${r.entidad}. Con 3 o más ausencias puedes suspender sus reservas ` +
+            `institucionales desde «Entidades» (P32).`
+          : `${r.usuario} marcado como no presentado; no podrá reservar hasta el domingo (P3).`;
+        this.aviso.set({ texto, error: false });
         this.buscar();
       },
       error: (err: unknown) => this.fallo(err),
