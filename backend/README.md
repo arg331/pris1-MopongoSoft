@@ -175,7 +175,7 @@ También se puede crear `application-local.properties` (ignorado por git) y arra
 ## Arranque y pruebas
 
 ```bash
-mvn spring-boot:run     # http://localhost:8080 (necesita la BD: docker compose up -d en la raíz)
+mvn spring-boot:run     # http://localhost:8080 (necesita SADUAL_JWT_SECRET y la BD: docker compose up -d en la raíz)
 mvn test                # pruebas unitarias (reglas de negocio, traducción de errores), sin Docker
 mvn verify              # + pruebas de integración contra PostgreSQL 16 real (Testcontainers, necesita Docker)
 ```
