@@ -103,7 +103,9 @@ docker compose up -d
 #    y arrancar el backend con SADUAL_DB_URL=jdbc:postgresql://localhost:5432/sadual (y su usuario/contraseña)
 
 # 2. Backend → http://localhost:8080
+#    SADUAL_JWT_SECRET es obligatoria (≥ 32 caracteres, cada equipo la suya; no se sube al repositorio)
 cd backend
+export SADUAL_JWT_SECRET="$(openssl rand -base64 48)"   # PowerShell: $env:SADUAL_JWT_SECRET="<cadena larga aleatoria>"
 mvn spring-boot:run
 
 # 3. Frontend → http://localhost:4200 (redirige /api al backend)

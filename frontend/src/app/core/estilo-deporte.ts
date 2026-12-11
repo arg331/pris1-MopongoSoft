@@ -1,7 +1,8 @@
 /**
  * Aspecto visual de cada tipo de instalación (foto, icono y color de acento).
  * Solo es presentación: no forma parte del modelo de datos del backend.
- * Fotos libres de Unsplash servidas con parámetros de tamaño y calidad.
+ * Fotos de Unsplash (licencia Unsplash) copiadas en public/fotos: se sirven con la propia aplicación,
+ * así la demo no depende de un servicio externo ni de la conexión a Internet.
  */
 export interface EstiloDeporte {
   foto: string;
@@ -9,22 +10,23 @@ export interface EstiloDeporte {
   acento: string;
 }
 
-const UNSPLASH = 'https://images.unsplash.com/photo-';
-
-/** URL de Unsplash parametrizada (recorte centrado, compresión automática). */
-export function fotoUnsplash(id: string, ancho = 800, alto = 520): string {
-  return `${UNSPLASH}${id}?auto=format&fit=crop&w=${ancho}&h=${alto}&q=75`;
+/** Foto local de public/fotos. */
+export function fotoLocal(nombre: string): string {
+  return `/fotos/${nombre}.jpg`;
 }
 
+/** Nombre de cada foto en public/fotos (800 × 520). */
 export const FOTOS = {
-  padel: '1595435934249-5df7ed86e1c0',
-  tenis: '1554068865-24cecd4e34b8',
-  futbol: '1574629810360-7efbbe195018',
-  pabellon: '1546519638-68e109498ffc',
-  piscina: '1530549387789-4c1017266635',
-  sala: '1571019613454-1cb2f99b2d8b',
-  atletismo: '1461896836934-ffe607ba8211',
-  estadio: '1504450758481-7338eba7524a',
+  padel: 'padel',
+  tenis: 'tenis',
+  futbol: 'futbol',
+  pabellon: 'pabellon',
+  piscina: 'piscina',
+  sala: 'sala',
+  atletismo: 'atletismo',
+  estadio: 'estadio',
+  /** Cabecera de bienvenida (1600 × 640). */
+  hero: 'hero',
 } as const;
 
 const ESTILOS: { clave: RegExp; foto: string; icono: string; acento: string }[] = [
@@ -40,6 +42,6 @@ const ESTILOS: { clave: RegExp; foto: string; icono: string; acento: string }[] 
 export function estiloDeporte(tipo: string | null | undefined): EstiloDeporte {
   const e = ESTILOS.find((x) => x.clave.test(tipo ?? ''));
   return e
-    ? { foto: fotoUnsplash(e.foto), icono: e.icono, acento: e.acento }
-    : { foto: fotoUnsplash(FOTOS.estadio), icono: 'stadium', acento: '#003366' };
+    ? { foto: fotoLocal(e.foto), icono: e.icono, acento: e.acento }
+    : { foto: fotoLocal(FOTOS.estadio), icono: 'stadium', acento: '#003366' };
 }

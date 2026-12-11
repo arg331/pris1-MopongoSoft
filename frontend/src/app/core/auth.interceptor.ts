@@ -6,7 +6,7 @@ import { AuthService } from './auth.service';
 
 const URL_LOGIN = '/api/auth/login';
 
-/** Añade "Authorization: Bearer" a las llamadas a la API y gestiona la sesión caducada (401). */
+/** Añade "Authorization: Bearer" a las llamadas a la API y gestiona la sesión caducada (401 con token; sin token, como tras cerrar sesión, no es caducidad). */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
@@ -18,7 +18,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(peticion).pipe(
     catchError((err: unknown) => {
-      if (err instanceof HttpErrorResponse && err.status === 401 && esApi && !esLogin) {
+      if (err instanceof HttpErrorResponse && err.status === 401 && token) {
         auth.cerrarSesionLocal();
         void router.navigate(['/login'], { queryParams: { caducada: 1 } });
       }

@@ -168,7 +168,7 @@ Criterio: las reglas que dependen de "ahora" (P2, P3) se comprueban en el backen
 |---|---|
 | `SADUAL_DB_URL` | `jdbc:postgresql://localhost:5433/sadual` (el puerto de `docker-compose.yml`) |
 | `SADUAL_DB_USER` / `SADUAL_DB_PASSWORD` | `postgres` / `postgres` (los de `docker-compose.yml`) |
-| `SADUAL_JWT_SECRET` | secreto de desarrollo (mínimo 32 caracteres; cambiarlo fuera de desarrollo) |
+| `SADUAL_JWT_SECRET` | **obligatoria, sin valor por defecto** (mínimo 32 caracteres). Sin ella el backend no arranca |
 
 También se puede crear `application-local.properties` (ignorado por git) y arrancar con `--spring.profiles.active=local`.
 

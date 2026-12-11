@@ -4,6 +4,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -18,9 +19,9 @@ public record MenorRequest(
         @NotBlank(message = "Los apellidos son obligatorios") @Size(max = 100) String apellidos,
         @NotNull(message = "La fecha de nacimiento es obligatoria") @Past(message = "La fecha de nacimiento no es válida")
         LocalDate fechaNacimiento,
-        @NotBlank(message = "El teléfono de contacto del tutor es obligatorio") @Size(max = 20) String telefonoTutor,
+        @NotBlank(message = "El teléfono de contacto del tutor es obligatorio") @Pattern(regexp = "^$|^[+]?[0-9][0-9 ()-]{5,19}$", message = "El teléfono solo puede contener números, espacios, +, guiones y paréntesis") @Size(max = 20) String telefonoTutor,
         @NotBlank(message = "Indica una persona de contacto de emergencia") @Size(max = 120) String contactoEmergenciaNombre,
-        @NotBlank(message = "Indica el teléfono del contacto de emergencia") @Size(max = 20) String contactoEmergenciaTelefono,
+        @NotBlank(message = "Indica el teléfono del contacto de emergencia") @Pattern(regexp = "^$|^[+]?[0-9][0-9 ()-]{5,19}$", message = "El teléfono solo puede contener números, espacios, +, guiones y paréntesis") @Size(max = 20) String contactoEmergenciaTelefono,
         @NotNull @AssertTrue(message = "Es necesario el consentimiento del tutor para tratar los datos del menor")
         Boolean consentimientoRgpd) {
 }

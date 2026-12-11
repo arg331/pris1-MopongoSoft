@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { AdminService } from '../../core/admin.service';
+import { AvisoVisible } from '../../core/aviso-visible.directive';
 import { mensajeDeError } from '../../core/errores';
 import { DIAS_SEMANA, fechaLegible, horaCorta } from '../../core/fechas';
 import { InstalacionesService } from '../../core/instalaciones.service';
@@ -22,11 +23,11 @@ function escuelaVacia() {
 /** P19 · Escuelas con horario semanal fijo que bloquea la instalación toda la temporada; P20 · inscritos, con el contacto de emergencia (P52). */
 @Component({
   selector: 'app-admin-escuelas',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule,
+  imports: [AvisoVisible, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule,
     MatSelectModule],
   template: `
     @if (aviso(); as a) {
-      <p class="aviso" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
+      <p class="aviso" [sdAvisoVisible]="a" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
     }
 
     <details class="tarjeta">

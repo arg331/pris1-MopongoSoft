@@ -186,11 +186,13 @@ export class InstalacionesPage implements OnInit {
             tipo: 'ok',
             texto: `¡Reserva confirmada! ${r.instalacion}, ${horaCorta(r.horaInicio)}–${horaCorta(r.horaFin)}. A darlo todo.`,
           });
+          this.llevarAlAviso();
           this.cargarDisponibilidad();
         },
         error: (err: unknown) => {
           this.reservando.set(false);
           this.mostrarError(err);
+          this.llevarAlAviso();
           // Si otra persona se adelantó, refrescamos para que vea el estado real.
           if (CODIGOS_QUE_REFRESCAN.includes(codigoDeError(err) ?? '')) {
             this.cargarDisponibilidad();
@@ -279,6 +281,16 @@ export class InstalacionesPage implements OnInit {
         cerrada: d.franjas.length === 0 || d.franjas.every((f) => f.motivo === 'CIERRE'),
       },
     }));
+  }
+
+  /**
+   * El aviso se pinta arriba del panel y el botón de confirmar queda abajo: sin esto, un error
+   * como "ya tienes una reserva ese día" (P1) aparecería fuera de la vista y parecería que no pasa nada.
+   */
+  private llevarAlAviso(): void {
+    setTimeout(() =>
+      this.panelDetalle()?.nativeElement.querySelector('.aviso')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }),
+    );
   }
 
   private mostrarError(err: unknown): void {

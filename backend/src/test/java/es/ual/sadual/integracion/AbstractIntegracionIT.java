@@ -75,6 +75,8 @@ public abstract class AbstractIntegracionIT {
         registro.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registro.add("spring.datasource.username", POSTGRES::getUsername);
         registro.add("spring.datasource.password", POSTGRES::getPassword);
+        // Secreto aleatorio por ejecución: application.properties ya no trae uno por defecto
+        registro.add("sadual.jwt.secreto", () -> java.util.UUID.randomUUID() + "-" + java.util.UUID.randomUUID());
     }
 
     @TestConfiguration

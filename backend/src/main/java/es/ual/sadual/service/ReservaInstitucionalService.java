@@ -182,7 +182,8 @@ public class ReservaInstitucionalService {
     }
 
     private Reserva pendiente(Integer idReserva) {
-        Reserva reserva = reservas.findById(idReserva)
+        // Bloquea la fila: autorizar y rechazar a la vez la misma solicitud → la segunda recibe 409
+        Reserva reserva = reservas.buscarParaActualizar(idReserva)
                 .filter(Reserva::isInstitucional)
                 .orElseThrow(() -> new RecursoNoEncontradoException("RESERVA_NO_ENCONTRADA",
                         "La reserva institucional no existe"));

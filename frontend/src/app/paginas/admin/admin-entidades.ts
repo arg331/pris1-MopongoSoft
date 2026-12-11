@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { AdminService } from '../../core/admin.service';
+import { AvisoVisible } from '../../core/aviso-visible.directive';
 import { mensajeDeError } from '../../core/errores';
 import { fechaLegible } from '../../core/fechas';
 import { EntidadAdmin, EntidadForm } from '../../core/modelos';
@@ -19,11 +20,11 @@ import { EntidadAdmin, EntidadForm } from '../../core/modelos';
  */
 @Component({
   selector: 'app-admin-entidades',
-  imports: [FormsModule, RouterLink, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule,
+  imports: [AvisoVisible, FormsModule, RouterLink, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule,
     MatInputModule, MatProgressBarModule],
   template: `
     @if (aviso(); as a) {
-      <p class="aviso" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
+      <p class="aviso" [sdAvisoVisible]="a" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
     }
 
     @if (form(); as f) {

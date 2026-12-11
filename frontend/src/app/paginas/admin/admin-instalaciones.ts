@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { AdminService } from '../../core/admin.service';
+import { AvisoVisible } from '../../core/aviso-visible.directive';
 import { mensajeDeError } from '../../core/errores';
 import { DIAS_CORTOS, DIAS_SEMANA, horaCorta } from '../../core/fechas';
 import { InstalacionesService } from '../../core/instalaciones.service';
@@ -25,11 +26,11 @@ function horarioGeneral(): Horario[] {
 /** F06 · Alta, edición (incluida la duración de franja, P12, y el horario) y baja de instalaciones. */
 @Component({
   selector: 'app-admin-instalaciones',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule,
+  imports: [AvisoVisible, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule,
     MatSelectModule],
   template: `
     @if (aviso(); as a) {
-      <p class="aviso" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
+      <p class="aviso" [sdAvisoVisible]="a" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
     }
 
     @if (form(); as f) {

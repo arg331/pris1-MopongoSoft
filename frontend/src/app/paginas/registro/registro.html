@@ -27,12 +27,20 @@
       <mat-form-field appearance="outline">
         <mat-label>Nombre</mat-label>
         <input matInput formControlName="nombre" autocomplete="given-name" />
-        @if (form.controls.nombre.hasError('required')) { <mat-error>El nombre es obligatorio</mat-error> }
+        @if (form.controls.nombre.hasError('required')) {
+          <mat-error>El nombre es obligatorio</mat-error>
+        } @else if (form.controls.nombre.hasError('pattern')) {
+          <mat-error>No puede contener los caracteres &lt; ni &gt;</mat-error>
+        }
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Apellidos</mat-label>
         <input matInput formControlName="apellidos" autocomplete="family-name" />
-        @if (form.controls.apellidos.hasError('required')) { <mat-error>Los apellidos son obligatorios</mat-error> }
+        @if (form.controls.apellidos.hasError('required')) {
+          <mat-error>Los apellidos son obligatorios</mat-error>
+        } @else if (form.controls.apellidos.hasError('pattern')) {
+          <mat-error>No pueden contener los caracteres &lt; ni &gt;</mat-error>
+        }
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Email</mat-label>

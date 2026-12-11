@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { AdminService } from '../../core/admin.service';
+import { AvisoVisible } from '../../core/aviso-visible.directive';
 import { mensajeDeError } from '../../core/errores';
 import { fechaLegible, horaCorta } from '../../core/fechas';
 import { EstadoReserva, ReservaInstitucional } from '../../core/modelos';
@@ -13,7 +14,7 @@ import { EstadoReserva, ReservaInstitucional } from '../../core/modelos';
 /** P21 · Bandeja de autorización de reservas institucionales (autorizar o rechazar con motivo). */
 @Component({
   selector: 'app-admin-institucionales',
-  imports: [FormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatInputModule, MatProgressBarModule],
+  imports: [AvisoVisible, FormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatInputModule, MatProgressBarModule],
   template: `
     <mat-button-toggle-group [ngModel]="filtro()" (ngModelChange)="filtro.set($event); cargar()" aria-label="Estado">
       <mat-button-toggle value="PENDIENTE">Pendientes</mat-button-toggle>
@@ -21,7 +22,7 @@ import { EstadoReserva, ReservaInstitucional } from '../../core/modelos';
     </mat-button-toggle-group>
 
     @if (aviso(); as a) {
-      <p class="aviso" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
+      <p class="aviso" [sdAvisoVisible]="a" [class.error]="a.error" [attr.role]="a.error ? 'alert' : 'status'">{{ a.texto }}</p>
     }
     @if (cargando()) { <mat-progress-bar mode="indeterminate" /> }
 
@@ -48,7 +49,7 @@ import { EstadoReserva, ReservaInstitucional } from '../../core/modelos';
                   <input matInput [(ngModel)]="motivo" />
                 </mat-form-field>
                 <button mat-button type="button" (click)="rechazando.set(null)">Volver</button>
-                <button mat-flat-button type="button" (click)="rechazar(r)" [disabled]="!motivo.trim()">Rechazar</button>
+                <button mat-flat-button type="button" (click)="rechazar(r)" [disabled]="!motivo.trim() || cargando()">Rechazar</button>
               </div>
             } @else {
               <div class="fila-acciones">
@@ -57,7 +58,7 @@ import { EstadoReserva, ReservaInstitucional } from '../../core/modelos';
                 }
                 <button mat-stroked-button type="button" (click)="rechazando.set(r.id); motivo = ''">Rechazar…</button>
                 @if (!iniciada(r)) {
-                  <button mat-flat-button type="button" (click)="autorizar(r)">Autorizar</button>
+                  <button mat-flat-button type="button" (click)="autorizar(r)" [disabled]="cargando()">Autorizar</button>
                 }
               </div>
             }
@@ -102,6 +103,7 @@ export class AdminInstitucionalesPage implements OnInit {
   }
 
   protected autorizar(r: ReservaInstitucional): void {
+    this.cargando.set(true); // evita el doble clic mientras responde el servidor
     this.api.autorizar(r.id).subscribe({
       next: () => this.hecho(`Reserva de ${r.entidad} autorizada.`),
       error: (err: unknown) => this.fallo(err),
@@ -109,6 +111,7 @@ export class AdminInstitucionalesPage implements OnInit {
   }
 
   protected rechazar(r: ReservaInstitucional): void {
+    this.cargando.set(true);
     this.api.rechazar(r.id, this.motivo.trim()).subscribe({
       next: () => this.hecho(`Reserva de ${r.entidad} rechazada; la franja queda libre.`),
       error: (err: unknown) => this.fallo(err),
