@@ -119,7 +119,7 @@ npm start
 > contraseña. Si el 5433 también está ocupado: `SADUAL_DB_PORT=5434 docker compose up -d` y arrancar el
 > backend con `SADUAL_DB_URL=jdbc:postgresql://localhost:5434/sadual`.
 >
-> En Windows: `$env:SADUAL_DB_URL="jdbc:postgresql://localhost:5434/sadual"; mvn spring-boot:run` (PowerShell).
+> En Windows (PowerShell): `$env:SADUAL_JWT_SECRET="<cadena larga aleatoria>"; $env:SADUAL_DB_URL="jdbc:postgresql://localhost:5434/sadual"; mvn spring-boot:run`.
 
 Usuarios de demostración (solo desarrollo), todos con la contraseña `Sadual2026!`:
 `alumna.demo@ual.es`, `pdi.demo@ual.es`, `pas.demo@ual.es`, `externo.demo@correo.test` (representante del

@@ -54,7 +54,7 @@ import { EstadoReserva, ReservaInstitucional } from '../../core/modelos';
             } @else {
               <div class="fila-acciones">
                 @if (iniciada(r)) {
-                  <span class="meta">La fecha ya ha pasado: no se puede autorizar (plazo de autorización pendiente, ❓P26)</span>
+                  <span class="meta">La fecha ya ha pasado: no se puede autorizar. Recházala indicando el motivo.</span>
                 }
                 <button mat-stroked-button type="button" (click)="rechazando.set(r.id); motivo = ''">Rechazar…</button>
                 @if (!iniciada(r)) {
